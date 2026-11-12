@@ -1,65 +1,34 @@
-### Description
+## Description
 
-Expliquer rapidement ce que fait la PR et pourquoi.
-
----
-
-### Changements apportés
-
-- …
-- …
-- …
-
----
-
-### Périmètre
-
-Composants impactés (adapter selon la PR) :
-- Backend :
-- Frontend :
-- Base de données :
-- Tests :
-
----
-
-### Comment tester
-
-Tests manuels permettant à la personne faisant la review de vérifier le travail effectué
-
-1. …
-2. …
-
-Résultat attendu :
-
-- …
-- …
-
----
-
-### Checklist
-
-- [ ] Le code respecte les conventions du projet
-- [ ] Le code a été relu (self-review)
-- [ ] Des tests ont été ajoutés ou mis à jour si nécessaire
-- [ ] Les tests existants passent en local
-- [ ] La documentation a été mise à jour si nécessaire
-- [ ] La PR reste de taille raisonnable (sinon, la découper en plusieurs PR — voir `docs/WORKFLOW.md`)
-
----
-
-### Issues liées
+<!-- Ce que fait la PR, en une ou deux phrases. -->
 
 Closes #
 
----
+## Pourquoi
 
-### Screenshots
+<!-- Le problème ou le besoin à l'origine de la PR. -->
 
-Si applicable
+## Changements apportés
 
----
+<!-- Un point par changement notable. -->
 
-### Notes
+- 
 
-- changements hors projet/code :
-- points d'attention :
+## ⚠️ Déploiement
+
+<!-- Ce qui doit être fait en production : script SQL, variable d'environnement, cache, ordre des étapes. Section à supprimer s'il n'y a rien. -->
+
+## Comment tester
+
+<!-- Les étapes pour vérifier, puis le résultat attendu. -->
+
+1. 
+2. 
+
+Résultat attendu :
+
+- 
+
+## Captures d'écran
+
+<!-- Si l'interface change. -->
