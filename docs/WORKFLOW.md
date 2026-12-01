@@ -1,82 +1,93 @@
-# Workflow de développement
+# Guide pratique de développement
 
-Ce document décrit le cycle de travail commun à tous les repos de l'organisation **sojadis-equipement** : de la création d'une issue jusqu'au merge de la Pull Request. Objectif : qu'une PR reste facile à suivre et à relire, même pour quelqu'un qui n'a pas suivi son développement au jour le jour.
+La **méthode de développement informatique** (dans `documentation-interne`, rubrique Méthode) fixe les attendus et les preuves de chaque phase. Ce guide explique comment les produire dans GitHub, avec quels modèles et quelles conventions. Il s'applique à tous les dépôts de l'organisation **sojadis-equipement**. Chaque dépôt peut avoir en plus sa propre documentation (déploiement, architecture…).
 
-Ce fichier vit dans `sojadis-equipement/.github` et sert de référence unique pour tous les repos (sojalink, toki, sojadispro, et tout nouveau repo créé dans l'org). Chaque repo peut avoir en plus sa propre documentation spécifique (déploiement, architecture...), mais le cycle issue → branche → PR → review → merge décrit ici est commun à tous.
+| Phase de la méthode | Où | Modèle ou outil |
+|---|---|---|
+| Collecte et triage (§3.1) | Discussion « Besoins » de `documentation-interne`, ou issue directe | Formulaire de Discussion, [extraits reformulation et triage](extraits-discussions.md), labels `triage: …` |
+| Pré-étude (§3.2) | Même Discussion | [Extraits note de cadrage et Go / No-go](extraits-discussions.md#note-de-cadrage-et-go--no-go-méthode-32) |
+| Conception (§3.3) | `docs/conception/`, `docs/adr/` du dépôt, issues, Milestone, sous-issues | [Note de conception](../kit/docs/conception/_modele.md), [ADR](../kit/docs/adr/0000-modele.md), [checklist nouveau projet](nouveau-projet.md) |
+| Développement (§3.4) | Issue, branche, PR | Modèles d'issue (Feature, Bug) et de PR de ce dépôt |
+| Déploiement (§3.5) | GitHub Release | [Workflow de Release](../.github/workflows/release.yml) |
+| Suivi (§4) | GitHub Project du dépôt | Types et champs d'issue de l'organisation, [réglages d'administration](administration.md) |
 
-## 1. Convention de nommage des branches
+## 1. Collecte et triage
 
-`<type>/<numéro-issue>-<slug-court>`
+- Une demande arrive par une **Discussion « Besoins »** dans `documentation-interne` (formulaire, ou automatiquement depuis le feedback Toki) avec le label `triage_en_attente`. Ajouter le label `projet: <nom>`.
+- Une demande très simple dont le résultat est clair peut être créée directement en **issue** dans le dépôt concerné.
+- Si le besoin est ambigu, poster la **reformulation** et attendre la confirmation du demandeur.
+- Choisir le **parcours** avec la grille ci-dessous : **une seule réponse « oui » oriente vers le parcours structurant** (pré-étude puis conception). Si toutes les réponses sont « non », le parcours simple s'applique, même pour un besoin volumineux, dont les issues `Massive` sont découpées.
 
-Exemples : `feat/42-dashboard-filters`, `fix/57-sidebar-crash`, `chore/61-update-deps`
+  | # | Question |
+  |---|---|
+  | 1 | S'agit-il d'un nouveau projet (nouvelle application, nouveau dépôt) ? |
+  | 2 | Le besoin ou sa valeur sont-ils trop flous pour savoir quoi réaliser sans investigation ? |
+  | 3 | Faut-il une décision ou un engagement hors de l'équipe (autre service, budget, délai) ? |
+  | 4 | Le changement touche-t-il des données, des droits ou des interfaces avec d'autres outils, d'une façon difficile à défaire ou que l'équipe ne sait pas encore traiter ? |
+  | 5 | Faut-il une conception d'ensemble (plusieurs composants, choix technique durable) avant de pouvoir découper le travail en issues ? |
 
-Types (alignés sur les Conventional Commits) : `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`.
+- Poster la **décision de triage**, poser le label correspondant et retirer `triage_en_attente`. Pour un parcours simple : créer l'issue, y mettre le lien vers la Discussion (`Source :`), puis fermer la Discussion.
 
-La branche est toujours rattachée à un numéro d'issue : ça permet de retrouver le contexte (besoin, critères d'acceptation) en un clic depuis n'importe quel commit ou PR.
+## 2. Pré-étude et conception (parcours structurant)
 
-## 2. Convention de commit
+- Poster la **note de cadrage** dans la Discussion, puis la **décision Go / No-go** avec le décideur et le motif, et la marquer comme réponse.
+- Après un Go : pour un nouveau projet, suivre la [checklist nouveau projet](nouveau-projet.md).
+- Copier le modèle en `docs/conception/AAAA-MM-JJ-slug.md`, le remplir et ouvrir une PR : l'approbation de cette PR vaut approbation de la note. Une décision d'architecture durable va dans un ADR (`docs/adr/NNNN-slug.md`).
+- Créer une **Milestone** qui reprend le périmètre de la note, avec un lien vers la note dans sa description, puis y rattacher les issues du découpage. La Milestone sert à suivre l'avancement du périmètre : elle ne retient pas les changements, qui partent en production dès qu'ils sont fusionnés. Elle est fermée quand toutes ses issues sont terminées.
+- Une issue trop grosse (Effort `Massive`) est découpée en **sous-issues**, qui restent dans la même Milestone.
 
-Conventional Commits obligatoire : `<type>(<scope optionnel>): <description>`
+## 3. Suivi dans le Project
 
-Exemples : `feat(auth): add password reset flow`, `fix(api): correct pagination offset`
+Chaque issue porte un **type** (`feature`, `bug`, `refacto`, `documentation`), une **Priority** (P0 à P3) et un **Effort** (Tiny, Low, High, Massive), dans la barre latérale. Un Effort `Massive` est découpé en sous-issues avant de passer en `Ready`. Les issues d'un même périmètre sont regroupées dans une Milestone ; le type `epic` n'est plus utilisé.
 
-Les commits individuels n'ont pas besoin d'être parfaits — l'historique est nettoyé au merge (squash, voir plus bas) — mais chaque commit doit rester compréhensible isolément.
+| Statut | Qui le met | Quand |
+|---|---|---|
+| `Backlog` | Automatique | Issue ajoutée au Project |
+| `Ready` | À la main | La *Definition of Ready* du modèle d'issue est remplie |
+| `In Progress` | Automatique | Une PR est liée à l'issue (ou à la main au démarrage) |
+| `In review` | **À la main** | Au moment de demander la revue |
+| `Done` | Automatique | PR fusionnée ou issue fermée |
 
-## 3. Note de conception (optionnelle)
+## 4. Développement
 
-Pour la majorité des features, l'issue (Objectif / Scope / Critères d'acceptation) suffit. Pour les changements plus conséquents, rédiger une courte note de conception **avant** de démarrer le développement, à partager avec l'équipe pour valider l'approche — utile à tout le monde, pas seulement pour caler un dev qui découvre le sujet. Ce réflexe existe déjà de façon informelle dans certains repos (dossier `docs/specs/`) ; il est ici généralisé.
+### Branches
 
-**Quand la rédiger** (au moins un des critères suivants) :
-- Le changement touche plusieurs composants (plusieurs modules, front + back + DB…)
-- Le changement modifie un schéma de base de données existant
-- Plusieurs approches sont possibles et le choix a un impact durable (perf, maintenabilité, sécurité)
-- L'issue a été découpée en plusieurs sous-issues
+`<type>/<numéro-issue>-<slug-court>`, par exemple `feat/42-dashboard-filters`, `fix/57-sidebar-crash`. Sans issue, on omet le numéro : `chore/lint-cleanup`.
 
-**Contenu attendu** (reste court, ce n'est pas un document exhaustif) :
-- Problème à résoudre / contexte
-- Approche retenue et alternatives envisagées (rapidement)
-- Impacts (DB, API, composants existants)
-- Points ouverts / risques
+Types (alignés sur les Conventional Commits) : `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`, `ci`.
 
-**Où et comment** :
-- Fichier markdown dans `docs/specs/AAAA-MM-JJ-slug.md` (dans le repo concerné)
-- Lien vers la note ajouté dans l'issue correspondante
-- Relecture rapide par l'équipe avant de démarrer le développement (pas un processus d'approbation formel)
+### Commits et titre de PR
 
-## 4. Cycle de travail
+Conventional Commits, en anglais : `<type>(<scope optionnel>): <description>`, par exemple `feat(auth): add password reset flow`.
 
-1. **Créer l'issue** avec le template adapté (Feature ou Bug), en respectant la Definition of Ready avant de démarrer le développement (besoin clair, scope délimité, pas de question bloquante). Si le travail est gros, le découper en sous-issues. Si l'un des critères de la section 3 est rempli, rédiger la note de conception et la faire relire avant de continuer.
-2. **Assigner l'issue** et la déplacer dans la colonne "In Progress" du Project.
-3. **Créer la branche** depuis la branche principale du repo (`main`), nommée selon la convention ci-dessus.
-4. **Ouvrir la PR en Draft dès le premier commit poussé**, liée à l'issue (`Closes #42` dans la description). Pas besoin d'attendre d'avoir terminé : ouvrir la PR tôt permet à la personne qui review de suivre l'avancement au fil de l'eau, de commenter en cours de route, et de ne jamais avoir à découvrir un gros diff d'un coup.
-5. **Compléter la description de la PR progressivement**, pas uniquement à la fin (Description, Changements apportés, Comment tester).
-6. **Committer souvent**, par unité logique, avec des messages clairs.
-7. **Passer la PR en "Ready for review"** seulement quand la checklist du template (Definition of Done) est respectée : self-review faite, tests ajoutés/passants, doc à jour, taille raisonnable.
-8. **Review** : la personne qui review s'appuie sur la description de la PR et l'issue liée pour le contexte, puis relit le diff final — elle n'a pas besoin de reconstituer l'historique commit par commit.
-9. **Merge** : recommandé en squash & merge, pour garder un historique propre (un commit = une PR) et fermer l'issue automatiquement via `Closes #`.
+Le **titre de la PR** suit le même format : la PR est fusionnée en squash, son titre devient le commit sur `main` puis une ligne de la Release (`feat` dans « Nouveautés », `fix` dans « Corrections », le reste dans « Autres changements »). Les commits intermédiaires n'ont pas besoin d'être parfaits.
 
-## 5. Taille des PR
+### Cycle
 
-Viser des PR courtes : indicativement moins de ~400 lignes changées (hors fichiers générés / lock files). Une feature plus grosse doit être découpée en plusieurs issues/PR séquentielles plutôt que livrée d'un bloc.
+1. Prendre une issue `Ready`, se l'assigner, créer la branche depuis `main`.
+2. Ouvrir la PR en **Draft** dès le premier commit poussé, avec `Closes #N` : l'issue passe en `In Progress` et la personne qui relit peut suivre l'avancement.
+3. Compléter la description au fil de l'eau, en particulier la **vérification des critères d'acceptation** et, si besoin, la section **Déploiement** (actions en production, contrôle après mise en production).
+4. Quand la *Definition of Done* du modèle est remplie et la CI verte : passer la PR en *Ready for review*, demander la revue et déplacer l'issue en `In review`.
+5. Le code owner, ou le relecteur habilité selon les règles du dépôt, approuve. Fusion en **squash & merge**.
 
-## 6. Definition of Ready / Definition of Done
+### Taille des PR
 
-**Definition of Ready (issue)** — avant de démarrer le dev :
-- Besoin et critères d'acceptation clairs
-- Scope (inclus / exclus) délimité
-- Pas de question bloquante en suspens
+Indicativement moins de ~400 lignes changées (hors fichiers générés et lock files). Une feature plus grosse est découpée en plusieurs issues et PR successives.
 
-**Definition of Done (PR)** — avant de passer en Ready for review :
-- Conventions du projet respectées
-- Self-review faite
-- Tests ajoutés/mis à jour et passants en local
-- Documentation mise à jour si nécessaire
-- Taille de PR raisonnable
+## 5. Déploiement
 
-## 7. Board GitHub Projects
+Chaque mise en production en **production** crée une **GitHub Release**. C'est la trace de déploiement de la méthode et le changelog du projet. La préproduction n'est pas tracée.
 
-Colonnes suggérées : `Backlog` → `Ready` → `In Progress` → `In Review` → `Done`, avec les automatisations natives GitHub Projects (déplacement automatique à l'ouverture / au merge de la PR liée).
+- **Version** : `vAAAA.MM.JJ`, date de la mise en production ; `.2`, `.3`… pour une deuxième mise en production le même jour.
+- **Titre** : `vAAAA.MM.JJ — <titre clair en français>`, saisi au lancement.
+- **Contenu** : les « Points clés » en français (facultatifs), puis la liste des commits depuis la Release précédente, regroupés par type, avec le lien vers chaque PR.
 
-## Pour aller plus loin
+Comment la créer :
 
-- Activer la protection de branche (`main`) avec review obligatoire, une fois ce workflow stabilisé — nécessite un plan GitHub Team pour des repos privés (le plan Free ne le propose que sur des repos publics).
+- **Déploiement par workflow** : le workflow de déploiement appelle le workflow réutilisable `sojadis-equipement/.github/.github/workflows/release.yml@main` après un déploiement réussi (exemple : `deploy-production.yml` de toki, qui demande le titre au lancement).
+- **Déploiement manuel** : juste après la mise en production, lancer le workflow **Release** depuis l'onglet Actions du dépôt (copié depuis le [kit](../kit/.github/workflows/release.yml)), avec le titre.
+
+Après la mise en production :
+
+- Si la PR prévoyait un **contrôle après mise en production**, l'effectuer puis modifier la Release pour ajouter : `Contrôle après MEP : OK / KO, par @…, le AAAA-MM-JJ, <remarques>`.
+- Informer le demandeur si c'est utile : lien vers la Release, ou canal habituel (pour toki, le changelog intégré à l'application).

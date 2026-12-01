@@ -4,6 +4,13 @@ about: Nouvelle fonctionnalité ou amélioration
 type: 'feature'
 ---
 
+## ✅ Definition of Ready
+
+- [ ] Le besoin et les critères d'acceptation sont clairs et vérifiables
+- [ ] La source est liée (Discussion, note de conception) si elle existe
+- [ ] Les dépendances bloquantes et les questions ouvertes sont levées
+- [ ] **Priority** et **Effort** sont renseignés dans la barre latérale (un Effort `Massive` doit être découpé en sous-issues)
+
 ## Besoin
 2-3 lignes : quoi et pourquoi. Le contexte détaillé reste dans la source.
 Source : #

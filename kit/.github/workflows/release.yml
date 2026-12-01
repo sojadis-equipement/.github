@@ -1,0 +1,29 @@
+# To copy into projects whose production deployment is manual.
+# Run it from the Actions tab right after the deployment, on the deployed branch.
+# For an automated deployment, call the reusable workflow at the end of the deploy workflow instead (see toki).
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Titre clair de la version, en français"
+        required: true
+      summary:
+        description: "Points clés (facultatif), en français"
+        required: false
+        default: ""
+      ref:
+        description: "Commit déployé (vide = dernier commit de la branche choisie)"
+        required: false
+        default: ""
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: sojadis-equipement/.github/.github/workflows/release.yml@main
+    with:
+      title: ${{ inputs.title }}
+      summary: ${{ inputs.summary }}
+      ref: ${{ inputs.ref }}

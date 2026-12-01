@@ -1,0 +1,74 @@
+name: Release
+
+# Reusable workflow: creates the GitHub Release of a production deployment.
+# Tag vYYYY.MM.DD (suffix .2, .3… on the same day), notes grouped by Conventional Commit type
+# from the commits since the previous release.
+# Call it right after a successful production deployment (see docs/WORKFLOW.md, "Déploiement").
+
+on:
+  workflow_call:
+    inputs:
+      title:
+        description: "Titre clair de la version, en français"
+        required: true
+        type: string
+      summary:
+        description: "Points clés (facultatif), en français"
+        required: false
+        type: string
+        default: ""
+      ref:
+        description: "Commit déployé (vide = commit du workflow appelant)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ inputs.title }}
+          SUMMARY: ${{ inputs.summary }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+
+          tag="v$(TZ=Europe/Paris date +%Y.%m.%d)"
+          n=1
+          while git rev-parse -q --verify "refs/tags/$tag$([ $n -gt 1 ] && echo ".$n")" >/dev/null; do n=$((n + 1)); done
+          [ $n -gt 1 ] && tag="$tag.$n"
+
+          # Previous release = latest v* tag reachable from the deployed commit
+          prev=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$sha" 2>/dev/null || true)
+
+          {
+            if [ -n "$SUMMARY" ]; then printf '## Points clés\n\n%s\n\n' "$SUMMARY"; fi
+            if [ -z "$prev" ]; then
+              printf 'Première version tracée.\n'
+            else
+              log=$(git log --no-merges --format='%s' "$prev..$sha")
+              if [ -z "$log" ]; then printf 'Aucun changement depuis %s (redéploiement ou retour arrière).\n\n' "$prev"; fi
+              section() {
+                [ -n "$log" ] || return 0
+                lines=$(printf '%s\n' "$log" | grep -E "$2" "$3" || true)
+                if [ -n "$lines" ]; then printf '### %s\n\n%s\n\n' "$1" "$(printf '%s\n' "$lines" | sed 's/^/- /')"; fi
+              }
+              section 'Nouveautés' -e '^feat(\(.+\))?!?:'
+              section 'Corrections' -e '^fix(\(.+\))?!?:'
+              section 'Autres changements' -v '^(feat|fix)(\(.+\))?!?:'
+              printf '**Full Changelog** : https://github.com/%s/compare/%s...%s\n' "$GITHUB_REPOSITORY" "$prev" "$tag"
+            fi
+          } > notes.md
+
+          gh release create "$tag" --target "$sha" --title "$tag — $TITLE" --notes-file notes.md
